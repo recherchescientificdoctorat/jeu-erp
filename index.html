@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Urbanise ton SI</title>
+<meta name="claude:search" content="Jeu de révision en français sur les ERP, Odoo, les processus métier et l'urbanisation des systèmes d'information. Le joueur choisit un quartier d'une ville illustrée et répond à des QCM, des vrai ou faux, des associations, des classements et des remises en ordre ; chaque quartier réussi allume les fenêtres de ses immeubles. Comprend un examen blanc chronométré de 20 défis et une fiche mémo. Quiz, jeu éducatif, révision d'examen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1030);--ink:light-dark(#10142a,#eef1ff);--mute:light-dark(#4a5170,#a9b1d6);--card:light-dark(#eef2ff,#161d4a);--line:light-dark(#cfd7f5,#2c3779);--cob:light-dark(#1f3fd1,#16236b);--s1:light-dark(#62b6ff,#060d2c);--s2:light-dark(#e2f2ff,#26367f);--far:light-dark(#b7d8f6,#18245f);--sun:light-dark(#fff3b8,#e6eaff);--win:light-dark(#b6c9ec,#222c5e);--lit:#ffd54a;--st0:light-dark(rgba(16,20,42,.22),rgba(255,255,255,.28));--ok:#13a456;--ko:#e5484d;--acc:#ff6b4a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Rubik,Inter,sans-serif;line-height:1.05;margin:0}
+p{margin:0}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:0 auto}
+header{background:var(--cob);color:#fff;padding-bottom:20px!important}
+header .in{display:flex;flex-wrap:wrap;gap:14px 32px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800}
+header p{margin-top:10px;max-width:62ch;color:#dfe5ff}
+.tot{font:700 17px Rubik,sans-serif;background:rgba(255,255,255,.13);padding:10px 18px;border-radius:14px;white-space:nowrap}
+.tot b{color:var(--lit);font-size:28px}
+.city{background:var(--cob);line-height:0}
+#city{display:block;width:100%;height:auto;max-width:1600px;margin:0 auto}
+.dist{cursor:pointer;outline:none}
+.dist .hl{fill:transparent}
+.dist:hover .hl{fill:rgba(255,255,255,.13)}
+.dist:focus-visible .hl{fill:rgba(255,255,255,.16);stroke:#fff;stroke-width:5}
+.playing .dist{cursor:default}.playing .dist:hover .hl{fill:transparent}
+.dist.cur .hl{fill:rgba(255,213,74,.16)}
+.w{fill:var(--win)}.w.on{fill:var(--lit)}
+.s1{fill:var(--lit);stroke:#a87a00;stroke-width:1}.s0{fill:var(--st0)}
+.sv{font:700 30px Rubik,sans-serif}
+.lb{font:700 20px Rubik,sans-serif}
+#play{min-height:60vh}
+#play h2{font-size:clamp(26px,3.4vw,36px)}
+.lead{margin-top:10px;max-width:70ch;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:14px;margin-top:22px}
+button{font:inherit;color:inherit}
+.dcard{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:6px;padding:18px 20px;border-radius:18px;background:var(--c);color:var(--t);min-height:160px;transition:transform .15s}
+.dcard b{font:800 22px/1.1 Rubik,sans-serif}
+.dcard .row{margin-top:auto;display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:space-between;align-items:center;font-weight:600}
+.dcard:hover{transform:translateY(-3px)}
+.dcard:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.dcard.ex{grid-column:1/-1;background:var(--ink);color:var(--bg);min-height:0}
+.st{font-size:22px;letter-spacing:2px;color:var(--lit)}
+.st s,.stars s{text-decoration:none;opacity:.35;color:currentColor}
+.dcard .st{color:inherit}.dcard .st i{font-style:normal;color:var(--lit);-webkit-text-stroke:1px rgba(0,0,0,.35)}
+.small{margin-top:18px}
+.link{all:unset;cursor:pointer;color:var(--mute);text-decoration:underline;min-height:44px;display:inline-flex;align-items:center}
+.link:focus-visible{outline:2px solid var(--acc)}
+.bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-weight:600}
+.bar h2{margin-right:8px}
+.chip{padding:5px 13px;border-radius:99px;background:var(--card);font-size:15px}
+.chip.hot{background:var(--lit);color:#2a1d00}
+.prog{height:10px;background:var(--card);border-radius:9px;overflow:hidden;margin:16px 0 26px}
+.prog i{display:block;height:100%;background:var(--c);transition:width .3s}
+.qc{max-width:860px}
+.kind{font-size:15px;font-weight:600;color:var(--mute)}
+.ctx{margin:10px 0 0;padding:12px 16px;border-radius:12px;background:var(--card);font-size:15px}
+.qc h3{font-size:clamp(21px,2.5vw,27px);line-height:1.28;margin:10px 0 22px;font-weight:700;outline:none}
+.opts{display:grid;gap:10px;align-content:start}
+.opt{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:12px;align-items:center;min-height:52px;padding:11px 15px;border-radius:12px;background:var(--card);border:2px solid transparent;line-height:1.35}
+.opt:hover:not([disabled]){border-color:var(--line)}
+.opt:focus-visible,.seg button:focus-visible,.main:focus-visible,.ghost:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.opt.sel{border-color:var(--ink)}
+.opt.ok{background:color-mix(in srgb,var(--ok) 22%,var(--bg));border-color:var(--ok)}
+.opt.ko{background:color-mix(in srgb,var(--ko) 20%,var(--bg));border-color:var(--ko)}
+.opt[disabled]{cursor:default}
+.k{flex:none;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:var(--bg);font-weight:700}
+.vf{grid-template-columns:1fr 1fr}
+.vf .opt{justify-content:center;font:700 19px Rubik,sans-serif;min-height:64px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.cols .opt{font-size:15px;padding:10px 12px}
+.badge{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px;background:var(--b)}
+.badge.e{background:none;border:2px dashed var(--mute);opacity:.6}
+.hint{font-size:14px;color:var(--mute);margin:-12px 0 14px}
+.crow{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+.crow>span{flex:1 1 220px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;padding:0 14px;border-radius:10px;background:var(--card);border:2px solid transparent;font-weight:600;font-size:15px;display:inline-flex;align-items:center}
+.seg button.sel{background:var(--ink);color:var(--bg)}
+.seg button.ok{background:color-mix(in srgb,var(--ok) 25%,var(--bg));border-color:var(--ok)}
+.seg button.ko{background:color-mix(in srgb,var(--ko) 22%,var(--bg));border-color:var(--ko)}
+.seg button[disabled]{cursor:default}
+.seq{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:8px;counter-reset:s}
+.seq li{display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--card);min-height:52px;border:2px solid transparent}
+.seq li::before{counter-increment:s;content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg);font-weight:700;font-size:14px}
+.seq li.ph{background:none;border:2px dashed var(--line);color:var(--mute)}
+.seq li.ok{border-color:var(--ok)}.seq li.ko{border-color:var(--ko)}
+.pool-t{font-size:14px;font-weight:600;color:var(--mute);margin:0 0 8px}
+.fb{margin-top:20px;padding:16px 18px;border-radius:14px;display:grid;gap:8px}
+.fb.good{background:color-mix(in srgb,var(--ok) 15%,var(--bg))}
+.fb.mid{background:color-mix(in srgb,var(--lit) 22%,var(--bg))}
+.fb.bad{background:color-mix(in srgb,var(--ko) 14%,var(--bg))}
+.fbh{font:700 19px Rubik,sans-serif}
+.gain{color:var(--ok);margin-left:6px}
+.ans{margin:0;padding-left:22px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;align-items:center}
+.main{all:unset;box-sizing:border-box;cursor:pointer;min-height:50px;padding:0 28px;border-radius:12px;background:var(--acc);color:#1a0600;font:700 17px Rubik,sans-serif;display:inline-flex;align-items:center}
+.main[disabled]{opacity:.4;cursor:default}
+.ghost{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;padding:0 16px;border-radius:12px;background:var(--card);font-weight:600;display:inline-flex;align-items:center}
+.keys{font-size:14px;color:var(--mute)}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px 48px;align-items:start}
+.big{font:800 clamp(64px,10vw,104px)/1 Rubik,sans-serif;margin:8px 0}
+.stars{font-size:44px;letter-spacing:6px;color:var(--lit);line-height:1.1}
+.res p{margin-top:8px}
+.rec{font-weight:700;color:var(--acc)}
+.miss{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:10px}
+.miss li{background:var(--card);padding:12px 16px;border-radius:12px;font-size:15px}
+.miss b{display:block;margin-bottom:4px;font-size:16px}
+.memo{background:var(--card)}
+.mg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:26px;margin-top:22px}
+.mg h3{font-size:21px;display:flex;gap:10px;align-items:center}
+.mg h3::before{content:"";flex:none;width:16px;height:16px;border-radius:50%;background:var(--c)}
+.mg ul{padding-left:18px;margin:12px 0 0;font-size:15px}
+.mg li{margin-bottom:7px}
+footer{font-size:14px;color:var(--mute)}
+@media(max-width:520px){.cols .opt{font-size:14px;gap:8px;padding:9px}.badge{width:24px;height:24px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="in">
+    <div>
+      <h1>Urbanise ton SI</h1>
+      <p>Jeu de révision du module ERP et processus métier. Chaque quartier de la ville est un chapitre du cours : réussis ses défis pour allumer ses fenêtres.</p>
+    </div>
+    <div class="tot" id="tot"></div>
+  </div>
+</header>
+<div class="city"><svg id="city" viewBox="0 0 1250 380" role="group" aria-label="La ville du SI : un quartier par chapitre"></svg></div>
+<main class="band"><div class="in" id="play"></div></main>
+
+<section class="band memo" aria-labelledby="mt">
+  <div class="in">
+    <h2 id="mt" style="font-size:clamp(28px,3.6vw,40px)">L'essentiel à retenir</h2>
+    <p class="lead">Relis cette fiche avant de jouer, puis reviens-y pour chaque défi manqué.</p>
+    <div class="mg">
+      <div style="--c:#ff6b4a"><h3>ERP</h3><ul>
+        <li>ERP = Enterprise Resource Planning, en français PGI (progiciel de gestion intégré).</li>
+        <li>Ancêtre : le MRP des années 1960, qui planifiait la production.</li>
+        <li>Tous les modules partagent une base de données unique : saisie unique, mise à jour en temps réel.</li>
+        <li>Avantages : pas de redondance, données cohérentes, services mieux coordonnés, vision d'ensemble.</li>
+        <li>Inconvénients : mise en œuvre longue et difficile, coûts et délais dépassés, rigidité, maintenance continue.</li>
+        <li>Résident = installé dans l'entreprise ; hébergé (mode ASP) = loué et accessible via Internet.</li>
+        <li>Projet : d'abord l'équipe projet, puis le cahier des charges. Toutes les directions doivent le soutenir.</li>
+      </ul></div>
+      <div style="--c:#8a4f7d"><h3>Odoo</h3><ul>
+        <li>ERP open source, comme Dolibarr, OpenBravo et ERP5. SAP, Oracle et Microsoft Dynamics sont propriétaires.</li>
+        <li>Avantage de l'open source : l'indépendance vis-à-vis d'un éditeur unique.</li>
+        <li>Noms successifs : TinyERP, OpenERP (2008), Odoo (2014).</li>
+        <li>Serveur Odoo relié à une base PostgreSQL.</li>
+        <li>MVC : Modèle (classes Python et tables), Vue (interface), Contrôleur (lien vues et base).</li>
+        <li>Modules : CRM (opportunités), Ventes (devis, commandes clients), Achats (commandes fournisseurs), Comptabilité (paiements).</li>
+      </ul></div>
+      <div style="--c:#f5b820"><h3>Processus</h3><ul>
+        <li>Processus métier : suite organisée d'activités qui crée un résultat de valeur pour le client.</li>
+        <li>Il démarre sur un événement déclencheur, par exemple l'arrivée d'une demande d'achat.</li>
+        <li>Trois types : pilotage, réalisation, support. Le support aide les autres (ex. gestion des incidents).</li>
+        <li>Front-office : contact client, prise de commande. Back-office : stocks, facturation, logistique.</li>
+        <li>BPMN = Business Process Model and Notation. On cartographie d'abord, on modélise ensuite.</li>
+        <li>La direction générale fixe la vision stratégique, les objectifs et alloue les ressources.</li>
+      </ul></div>
+      <div style="--c:#19b5c9"><h3>Urbanisation</h3><ul>
+        <li>But : rationaliser, structurer et optimiser les composants du SI, alignés sur les objectifs métier.</li>
+        <li>C'est un processus permanent, pas un projet ponctuel.</li>
+        <li>Découpage : zone, puis quartier, puis îlot.</li>
+        <li>Un bloc appartient à un seul quartier ; une donnée est mise à jour par un seul bloc.</li>
+        <li>Urbaniste : vision globale, fait évoluer tout le SI. Architecte : vision détaillée d'une partie, dans le cadre du POS.</li>
+        <li>Cartographie : vision métier (quels métiers ?), fonctionnelle (quoi ?), informatique (comment ?).</li>
+      </ul></div>
+    </div>
+  </div>
+</section>
+<footer class="band"><div class="in">Ta progression est gardée dans ce navigateur uniquement. Les entreprises citées dans les études de cas sont fictives.</div></footer>
+
+<script>
+{
+const D=[
+{id:"erp",n:"Quartier ERP",l:"ERP",s:"Définition, origine, avantages, modes d'installation, projet",c:"#ff6b4a",tx:"#2a0c05",Q:[
+ {t:"q",q:"ERP se traduit en français par PGI. Que signifient les trois lettres ERP ?",o:["Enterprise Resource Planning","Enterprise Reporting Platform","External Resource Program","Electronic Resource Planning"],e:"ERP = Enterprise Resource Planning. En français : PGI, progiciel de gestion intégré."},
+ {t:"q",q:"Quel système des années 1960, conçu pour planifier la production, est l'ancêtre de l'ERP ?",o:["Le MRP","Le CRM","Le BPMN","Le SaaS"],e:"Le MRP (Material Requirements Planning) planifiait les besoins de production. Il a évolué jusqu'à l'ERP."},
+ {t:"q",q:"Qu'est-ce qui rend un ERP « intégré » ?",o:["Tous ses modules partagent une base de données unique","Chaque service garde son propre logiciel","Les services s'échangent des fichiers Excel","Il fonctionne seulement hors connexion"],e:"Les modules d'un ERP partagent une base unique et commune : une donnée n'est saisie qu'une fois."},
+ {t:"vf",q:"Dans un ERP, une information saisie par un service est tout de suite disponible pour les autres modules.",a:true,e:"Vrai : saisie unique et mise à jour en temps réel grâce à la base commune."},
+ {t:"q",q:"Le magasinier enregistre dans l'ERP la sortie de 20 chaises. Que voit alors le service commercial ?",o:["Le stock disponible, déjà diminué de 20","L'ancien stock, jusqu'à la fin du mois","Rien : il doit téléphoner au magasinier","Un fichier à importer à la main"],e:"Les modules lisent la même base : le stock (et la comptabilité) sont à jour automatiquement, sans ressaisie."},
+ {t:"c",q:"Avantage ou inconvénient d'un ERP ?",k:["Avantage","Inconvénient"],i:[["Pas de redondance des données",0],["Mise en œuvre longue et difficile",1],["Vision d'ensemble de l'activité",0],["Coûts et délais souvent dépassés",1],["Meilleure coordination entre services",0],["Rigidité et maintenance continue",1]],e:"Avantages : pas de redondance, cohérence, coordination, vision d'ensemble. Inconvénients : mise en œuvre longue, coûts et délais dépassés, rigidité, maintenance continue."},
+ {t:"q",q:"Une entreprise avait prévu 6 mois et un budget fixe pour son ERP. Il a fallu 14 mois et le budget a doublé. Quel inconvénient classique cela illustre-t-il ?",o:["Coûts et délais souvent dépassés","La redondance des données","Le manque de vision d'ensemble","L'absence de base de données"],e:"Les projets ERP dépassent souvent leurs coûts et leurs délais : leur mise en œuvre est longue et difficile."},
+ {t:"c",q:"Ces ERP sont-ils open source ou propriétaires ?",k:["Open source","Propriétaire"],i:[["Dolibarr",0],["SAP",1],["Odoo",0],["Oracle E-Business Suite",1],["OpenBravo",0],["Microsoft Dynamics",1]],e:"Open source : Odoo, Dolibarr, OpenBravo, ERP5. Propriétaires : SAP, Oracle, Microsoft Dynamics."},
+ {t:"vf",q:"Ne pas dépendre d'un éditeur unique est un avantage des ERP open source.",a:true,e:"Vrai : l'indépendance est l'un des avantages de l'open source."},
+ {t:"m",q:"Associe chaque sigle de module à son domaine.",p:[["CRM","Relation avec les clients"],["SCM","Chaîne logistique et approvisionnement"],["HRM","Ressources humaines"],["FRM","Finances et comptabilité"]],e:"CRM = Customer Relationship Management ; SCM = Supply Chain Management ; HRM = Human Resource Management ; FRM = Financial Resource Management."},
+ {t:"q",q:"Une PME ne veut pas acheter de serveurs. Elle paie un abonnement et utilise son ERP par Internet. Quel mode a-t-elle choisi ?",o:["Un ERP hébergé (mode ASP)","Un ERP résident","Un ERP sans base de données","Un ERP réservé aux grands groupes"],e:"ERP hébergé = loué et accessible via Internet (mode ASP). ERP résident = installé en totalité dans l'entreprise."},
+ {t:"vf",q:"Un ERP résident est installé dans les locaux de l'entreprise.",a:true,e:"Vrai : l'ERP résident est installé sur place, contrairement à l'ERP hébergé."},
+ {t:"o",q:"Remets dans l'ordre les premières étapes d'un projet d'implémentation ERP.",s:["Définir l'équipe projet","Rédiger le cahier des charges","Évaluer et choisir les prestataires","Mettre en œuvre la solution"],e:"On commence par définir l'équipe projet, puis on rédige le cahier des charges avant de consulter les prestataires."},
+ {t:"vf",q:"Un projet ERP concerne uniquement la direction des systèmes d'information.",a:false,e:"Faux : toutes les directions doivent suivre et soutenir le projet."}
+]},
+{id:"odoo",n:"Quartier Odoo",l:"Odoo",s:"Historique, architecture MVC, PostgreSQL, modules",c:"#8a4f7d",tx:"#ffffff",Q:[
+ {t:"q",q:"Sur quel serveur de base de données repose Odoo ?",o:["PostgreSQL","MySQL","SQLite","Microsoft Access"],e:"Le serveur Odoo est relié à un serveur PostgreSQL."},
+ {t:"o",q:"Remets dans l'ordre les noms successifs du logiciel Odoo.",s:["TinyERP","OpenERP (2008)","Odoo (2014)"],e:"TinyERP, puis OpenERP en 2008, puis Odoo en 2014."},
+ {t:"vf",q:"OpenERP est devenu Odoo en 2014.",a:true,e:"Vrai : TinyERP, puis OpenERP en 2008, puis Odoo en 2014."},
+ {t:"m",q:"Odoo suit le modèle MVC. Associe chaque lettre à son rôle.",p:[["M : Modèle","Les classes Python et les tables"],["V : Vue","L'interface utilisateur"],["C : Contrôleur","Le lien entre les vues et la base de données"]],e:"M = Modèle, V = Vue, C = Contrôleur."},
+ {t:"q",q:"Dans Odoo, quel élément fait le lien entre ce que voit l'utilisateur et la base de données ?",o:["Le Contrôleur","Le Modèle","La Vue","Le module CRM"],e:"Le Contrôleur relie les vues (interface) et la base de données."},
+ {t:"q",q:"Dans l'architecture MVC d'Odoo, la lettre M désigne :",o:["Le Modèle","Le Module","Le Menu","Le Moteur"],e:"M = Modèle : les classes Python et les tables de la base."},
+ {t:"q",q:"Dans quel langage sont écrites les classes du Modèle d'Odoo ?",o:["Python","PHP","C#","Swift"],e:"Le Modèle d'Odoo, ce sont les classes Python et les tables correspondantes."},
+ {t:"m",q:"Associe chaque besoin au module Odoo qui convient.",p:[["Envoyer un devis à un client","Ventes"],["Relancer un prospect intéressé","CRM"],["Commander du bois à un fournisseur","Achats"],["Enregistrer le virement reçu d'un client","Comptabilité"]],e:"Ventes : devis et commandes clients. CRM : pistes et opportunités. Achats : commandes fournisseurs. Comptabilité : factures et paiements."},
+ {t:"q",q:"Un commercial veut suivre l'avancement de ses prospects (nouveau, qualifié, gagné). Quel module Odoo utilise-t-il ?",o:["CRM","Achats","Comptabilité","Inventaire"],e:"Le CRM suit les opportunités commerciales."},
+ {t:"q",q:"Dans quel module Odoo un devis devient-il un bon de commande client ?",o:["Ventes","Achats","CRM","Comptabilité"],e:"Le module Ventes gère les devis et les bons de commande des clients."},
+ {t:"q",q:"Demander un prix puis passer commande à un fournisseur se fait dans le module :",o:["Achats","Ventes","CRM","Employés"],e:"Le module Achats crée et suit les commandes fournisseurs."},
+ {t:"vf",q:"Dans Odoo, on enregistre un paiement par chèque dans le module CRM.",a:false,e:"Faux : les paiements (chèque, virement) s'enregistrent dans le module Comptabilité."},
+ {t:"vf",q:"Odoo est un ERP open source.",a:true,e:"Vrai, comme Dolibarr, OpenBravo et ERP5."}
+]},
+{id:"proc",n:"Quartier Processus",l:"Processus",s:"Processus métier, types, BPMN, front et back-office, acteurs",c:"#f5b820",tx:"#231800",Q:[
+ {t:"q",q:"Quelle définition correspond à un processus métier ?",o:["Un enchaînement organisé d'activités qui produit un résultat de valeur pour un client","Un logiciel qui calcule la paie","L'organigramme de l'entreprise","Un serveur qui stocke les données"],e:"Un processus métier est une suite organisée d'activités ; son résultat doit avoir de la valeur pour le client."},
+ {t:"q",q:"Dans le processus « Traiter une demande d'achat », que représente l'arrivée de la demande ?",o:["L'événement déclencheur","Un indicateur de performance","Une zone du SI","Le résultat du processus"],e:"C'est un événement déclencheur : il lance l'enchaînement des activités."},
+ {t:"q",q:"Quelles sont les trois familles du schéma général des processus ?",o:["Pilotage, réalisation, support","Achat, vente, stock","Zone, quartier, îlot","Modèle, vue, contrôleur"],e:"Processus de pilotage, de réalisation et de support."},
+ {t:"c",q:"Classe chaque activité dans sa famille de processus.",k:["Pilotage","Réalisation","Support"],i:[["Définir la stratégie de l'entreprise",0],["Fabriquer et vendre les produits",1],["Gérer la paie et le recrutement",2],["Gérer les incidents informatiques",2],["Livrer les commandes des clients",1],["Fixer les objectifs annuels",0]],e:"Pilotage : orienter et décider. Réalisation : produire ce que reçoit le client. Support : aider les autres processus (RH, informatique, incidents)."},
+ {t:"q",q:"À quoi sert un processus support ?",o:["À aider les autres processus en leur fournissant des ressources","À fixer la stratégie de l'entreprise","À produire directement le service vendu","À remplacer l'ERP"],e:"Le processus support aide les autres processus (ex. RH, informatique, gestion des incidents)."},
+ {t:"q",q:"Recruter et former les employés relève d'un processus de :",o:["Support","Pilotage","Réalisation","Front-office"],e:"Les ressources humaines aident les autres processus : c'est un processus support."},
+ {t:"q",q:"Que signifie BPMN ?",o:["Business Process Model and Notation","Business Planning Management Network","Basic Process Model Number","Business Product Management Notation"],e:"BPMN = Business Process Model and Notation, une notation graphique standardisée pour représenter les processus."},
+ {t:"vf",q:"On modélise d'abord les processus en BPMN, puis on les cartographie.",a:false,e:"Faux : étape 1, cartographier les processus ; étape 2, les modéliser avec BPMN."},
+ {t:"c",q:"Dans une boutique en ligne : front-office ou back-office ?",k:["Front-office","Back-office"],i:[["Prise de commande",0],["Relation client",0],["Gestion des stocks",1],["Facturation",1],["Logistique",1],["Réponse aux questions des clients",0]],e:"Le front-office est en contact avec le client (commande, relation client). Le back-office gère stocks, facturation et logistique."},
+ {t:"m",q:"Associe chaque acteur à son rôle.",p:[["Direction générale","Fixe la vision stratégique et alloue les ressources"],["Utilisateurs finaux","Exécutent les activités au quotidien"],["Équipe de projet","Conduit la mise en place de la solution"],["Analystes d'affaires","Analysent les besoins et les processus"]],e:"La direction générale fixe la vision stratégique, les objectifs, et alloue les ressources."},
+ {t:"o",q:"Processus « Traiter une commande » d'une librairie : remets les activités dans l'ordre.",s:["Recevoir la commande","Vérifier la disponibilité en stock","Préparer le colis","Livrer le client"],e:"On reçoit la commande (événement déclencheur), on vérifie le stock, on prépare, puis on livre."},
+ {t:"vf",q:"Le résultat d'un processus métier doit avoir de la valeur pour le client.",a:true,e:"Vrai : c'est ce qui définit un processus métier."},
+ {t:"vf",q:"Les utilisateurs finaux fixent la vision stratégique de l'organisation.",a:false,e:"Faux : c'est la direction générale."}
+]},
+{id:"urba",n:"Quartier Urbanisation",l:"Urbanisation",s:"Découpage du SI, règles, urbaniste et architecte, cartographie",c:"#19b5c9",tx:"#06282e",Q:[
+ {t:"q",q:"Quel est l'objectif de l'urbanisation d'un SI ?",o:["Rationaliser, structurer et optimiser ses composants, alignés sur les objectifs métier","Construire les bureaux de la DSI","Changer tous les logiciels chaque année","Supprimer les processus métier"],e:"Urbaniser, c'est rationaliser, structurer et optimiser les composants du SI en les alignant sur les objectifs métier."},
+ {t:"q",q:"Pourquoi parle-t-on d'« urbanisation » du SI ?",o:["Parce qu'on organise le SI comme une ville, en zones, quartiers et îlots","Parce que les serveurs sont en ville","Parce que l'ERP gère l'immobilier","Parce qu'on démolit les anciens logiciels"],e:"L'urbanisation reprend l'image de la ville : on découpe le SI en zones, quartiers et îlots."},
+ {t:"o",q:"Classe les niveaux de découpage du SI, du plus grand au plus petit.",s:["Zone","Quartier","Îlot"],e:"Une zone contient des quartiers ; un quartier contient des îlots."},
+ {t:"vf",q:"Une zone contient des quartiers, et un quartier contient des îlots.",a:true,e:"Vrai : zone, puis quartier, puis îlot."},
+ {t:"vf",q:"Un bloc du SI peut appartenir à plusieurs quartiers à la fois.",a:false,e:"Faux : un bloc appartient à un seul quartier."},
+ {t:"q",q:"Selon les règles d'urbanisme, une donnée est mise à jour par :",o:["Un seul bloc, qui en est responsable","Tous les blocs qui l'utilisent","Au moins deux blocs, par sécurité","Aucun bloc"],e:"Une donnée est sous la responsabilité d'un seul bloc : un bloc et un seul la met à jour."},
+ {t:"vf",q:"On urbanise le SI une fois pour toutes, puis on n'y touche plus.",a:false,e:"Faux : l'urbanisation est un processus permanent."},
+ {t:"c",q:"Urbaniste ou architecte ?",k:["Urbaniste","Architecte"],i:[["A une vision globale du SI",0],["Fait évoluer l'ensemble du SI",0],["A une vision détaillée",1],["Travaille sur une partie du SI",1],["Respecte le cadre fixé par le POS",1]],e:"L'urbaniste a une vision globale et fait évoluer tout le SI. L'architecte a une vision détaillée et travaille sur une partie, dans le cadre fixé par le POS."},
+ {t:"q",q:"Dans l'analogie avec la ville, quel document fixe le cadre de travail de l'architecte ?",o:["Le POS (plan d'occupation des sols)","Le cahier des charges ERP","Le diagramme BPMN","Le bon de commande"],e:"L'architecte travaille dans le cadre fixé par le POS, défini au niveau de l'urbanisme."},
+ {t:"m",q:"Cartographie du SI : associe chaque vision à la question à laquelle elle répond.",p:[["Vision métier","Quels métiers ?"],["Vision fonctionnelle","Quoi ?"],["Vision informatique","Comment ?"]],e:"Métier : quels métiers ? Fonctionnelle : quoi ? Informatique : comment ?"},
+ {t:"q",q:"Quelle vision de la cartographie répond à la question « Comment ? »",o:["La vision informatique","La vision métier","La vision fonctionnelle","La vision stratégique"],e:"La vision informatique répond à « comment ? » ; la vision fonctionnelle à « quoi ? »."}
+]},
+{id:"cas",n:"Quartier Étude de cas",l:"Étude de cas",s:"Une petite entreprise fictive passe à Odoo",c:"#4f5fe8",tx:"#ffffff",ctx:"ArganBox, entreprise fictive, vend des cosmétiques en ligne. Les commandes arrivent par message et sont notées dans un cahier. La comptable et le préparateur de colis les recopient chacun dans leur propre fichier Excel. Il y a des erreurs de facturation, et des clients paient des produits déjà épuisés. La gérante veut installer Odoo.",Q:[
+ {t:"c",q:"Un ERP peut-il résoudre ce problème d'ArganBox ?",k:["Oui","Non"],i:[["Les commandes sont recopiées plusieurs fois",0],["Les recopies provoquent des erreurs de facturation",0],["Le stock n'est pas à jour : on vend des produits épuisés",0],["Certains clients trouvent les prix trop élevés",1],["Une coupure de courant arrête l'entrepôt",1]],e:"Un ERP supprime les saisies multiples et les erreurs qu'elles provoquent, et tient le stock à jour en temps réel."},
+ {t:"m",q:"Associe chaque besoin d'ArganBox au module Odoo qui convient.",p:[["Préparer un devis pour un revendeur","Ventes"],["Suivre un revendeur intéressé mais pas encore client","CRM"],["Commander des flacons vides au fournisseur","Achats"],["Enregistrer un paiement reçu par chèque","Comptabilité"]],e:"Ventes : devis et commandes clients. CRM : opportunités. Achats : commandes fournisseurs. Comptabilité : paiements."},
+ {t:"o",q:"Remets dans l'ordre le processus « Traiter une commande en ligne » d'ArganBox.",s:["Recevoir la commande","Vérifier le stock","Préparer le colis","Expédier le colis"],e:"Recevoir, vérifier le stock, préparer, puis expédier."},
+ {t:"q",q:"Quel est l'événement déclencheur du processus de commande d'ArganBox ?",o:["La réception d'une commande client","L'expédition du colis","L'envoi de la facture","Le comptage du stock"],e:"C'est l'arrivée de la commande du client qui lance le processus."},
+ {t:"q",q:"Avec Odoo, comment ArganBox évite-t-elle de vendre des produits épuisés ?",o:["Le vendeur voit le stock réel en temps réel, grâce à la base commune","Odoo refuse tous les nouveaux clients","Odoo commande chez tous les fournisseurs à chaque vente","On supprime le module Ventes"],e:"Tous les modules lisent la même base : le stock affiché est toujours le stock réel."},
+ {t:"q",q:"Le vendeur valide une commande de 3 flacons dans Odoo. Que doit faire le préparateur ?",o:["Rien à ressaisir : la commande et le stock sont déjà à jour dans Odoo","Recopier la commande dans son fichier Excel","Attendre la fin du mois","Appeler la comptable pour recopier la facture"],e:"Saisie unique : l'information est disponible immédiatement pour tous les services."},
+ {t:"q",q:"La gérante lance le projet Odoo. Quelle est la première étape ?",o:["Définir l'équipe projet","Former les utilisateurs","Mettre en production","Payer les licences de tous les modules"],e:"La première phase d'un projet ERP est la définition de l'équipe projet, avant le cahier des charges."},
+ {t:"vf",q:"Pour réussir, le projet Odoo d'ArganBox doit être soutenu par toute l'entreprise, pas seulement par la personne chargée de l'informatique.",a:true,e:"Vrai : toutes les directions doivent suivre et soutenir le projet ERP."}
+]}
+];
+
+const KIND={q:"QCM : une seule bonne réponse",vf:"Vrai ou faux ?",m:"Associe les éléments",c:"Classe chaque élément",o:"Remets dans l'ordre"};
+const PC=["#e8502f","#8a4f7d","#c48a00","#0f8fa3","#4f5fe8"];
+const KEY="urbaSI.best";
+const $=s=>document.querySelector(s);
+let best={};try{best=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){best={}}
+const saveBest=()=>{try{localStorage.setItem(KEY,JSON.stringify(best))}catch(e){}};
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const range=n=>[...Array(n).keys()];
+const starsOf=p=>p>=.9?3:p>=.7?2:p>=.5?1:0;
+const fmt=ms=>{const s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/60)+" min "+String(s%60).padStart(2,"0")+" s"};
+const item=r=>D[r[0]]&&D[r[0]].Q[r[1]];
+const len=it=>it.t=="q"?it.o.length:it.t=="m"?it.p.length:it.t=="c"?it.i.length:it.t=="o"?it.s.length:2;
+let S={v:"map"};
+
+function newCur(it){
+  if(it.t=="q")return{ord:shuf(range(it.o.length)),pick:null};
+  if(it.t=="vf")return{pick:null};
+  if(it.t=="m")return{right:shuf(range(it.p.length)),pairs:{},sel:0};
+  if(it.t=="c")return{ord:shuf(range(it.i.length)),pick:{}};
+  let o=shuf(range(it.s.length));if(o.every((v,k)=>v==k))o.reverse();return{ord:o,seq:[]};
+}
+function begin(d){
+  const list=d==="exam"?shuf(D.flatMap((x,di)=>x.Q.map((_,qi)=>[di,qi]))).slice(0,20):shuf(D[d].Q.map((_,qi)=>[d,qi]));
+  S={v:"play",d,list,i:0,res:[],pts:0,streak:0,done:false,gain:0,t0:Date.now(),cur:newCur(item(list[0]))};
+  render();$("#play").scrollIntoView({block:"start"});focusQ();
+}
+function ready(it,c){
+  if(it.t=="q"||it.t=="vf")return c.pick!=null;
+  if(it.t=="m")return Object.keys(c.pairs).length==it.p.length;
+  if(it.t=="c")return Object.keys(c.pick).length==it.i.length;
+  return c.seq.length==it.s.length;
+}
+function score(it,c){
+  if(it.t=="q")return c.ord[c.pick]===0?1:0;
+  if(it.t=="vf")return (c.pick===1)===it.a?1:0;
+  if(it.t=="m")return range(it.p.length).filter(l=>c.pairs[l]===l).length/it.p.length;
+  if(it.t=="c")return range(it.i.length).filter(i=>c.pick[i]===it.i[i][1]).length/it.i.length;
+  return c.seq.filter((v,k)=>v===k).length/it.s.length;
+}
+function validate(){
+  const it=item(S.list[S.i]);if(S.done||!ready(it,S.cur))return;
+  const f=score(it,S.cur);S.res.push(f);S.streak=f===1?S.streak+1:0;
+  const g=Math.round(f*10)+(f===1?Math.min(S.streak-1,5)*2:0);
+  S.pts+=g;S.gain=g;S.done=true;render();
+}
+function next(){
+  if(!S.done)return;
+  if(S.i+1>=S.list.length){finish();return}
+  S.i++;S.done=false;S.cur=newCur(item(S.list[S.i]));render();focusQ();
+}
+function finish(){
+  const p=S.res.reduce((a,b)=>a+b,0)/S.res.length,ex=S.d==="exam";
+  const k=ex?"exam":D[S.d].id,v=ex?Math.round(p*100):starsOf(p);
+  S.v="end";S.p=p;S.t1=Date.now();S.rec=!(k in best)||v>best[k];
+  if(S.rec){best[k]=v;saveBest()}
+  render();$("#play").scrollIntoView({block:"start"});
+}
+function focusQ(){const h=$("#qh");if(h)h.focus({preventScroll:true})}
+
+function starTxt(n){return "<i>"+"★".repeat(n)+"</i><s>"+"★".repeat(3-n)+"</s>"}
+
+function cityHTML(){
+  const G=300;
+  let o='<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--s1)"/><stop offset="1" style="stop-color:var(--s2)"/></linearGradient></defs><rect width="1250" height="380" fill="url(#sky)"/><circle cx="1180" cy="120" r="34" style="fill:var(--sun)"/>';
+  let far="";for(let x=0;x<1250;x+=42){const h=70+((x*37)%110);far+=`<rect x="${x}" y="${G-h}" width="36" height="${h}" rx="3"/>`}
+  o+=`<g style="fill:var(--far)">${far}</g>`;
+  o+=`<rect y="${G}" width="1250" height="14" fill="#a4adc4"/><rect y="${G+14}" width="1250" height="66" fill="#2a2f45"/><path d="M0 ${G+70}H1250" stroke="#f2f2f2" stroke-width="3" stroke-dasharray="22 18" opacity=".5"/>`;
+  D.forEach((d,i)=>{o+=district(i)});
+  D.forEach((d,i)=>{
+    const x0=i*250,n=best[d.id]||0,cur=S.v==="play"&&S.d===i;
+    let st="";for(let k=0;k<3;k++)st+=`<tspan class="${k<n?"s1":"s0"}">★</tspan>`;
+    o+=`<g class="dist${cur?" cur":""}" data-d="${i}" tabindex="${S.v==="play"?-1:0}" role="button" aria-label="Jouer : ${d.n}, ${n} étoile${n>1?"s":""} sur 3"><rect class="hl" x="${x0}" y="0" width="250" height="380"/><text x="${x0+125}" y="44" class="sv" text-anchor="middle">${st}</text><rect x="${x0+22}" y="${G+22}" width="206" height="34" rx="17" fill="${d.c}"/><text x="${x0+125}" y="${G+46}" class="lb" text-anchor="middle" fill="${d.tx}">${d.l}</text></g>`;
+  });
+  return o;
+}
+function district(i){
+  const G=300,x0=i*250,lit=[.12,.4,.7,1][best[D[i].id]||0];
+  let seed=i*97+13;const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
+  const win=(x,y,w,h)=>`<rect class="w${rnd()<lit?" on":""}" x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5"/>`;
+  const shade=(X,Y,w,h)=>`<rect x="${X+w*.68}" y="${Y}" width="${w*.32}" height="${h}" fill="#000" opacity=".15"/><rect x="${X}" y="${Y}" width="3" height="${h}" fill="#fff" opacity=".35"/>`;
+  const cast=(X,w)=>`<path d="M${X+w} ${G}l24 14h-${w}l-24-14z" fill="#000" opacity=".18"/>`;
+  const bld=(x,w,h,f)=>{const X=x0+x,Y=G-h;let s=cast(X,w)+`<rect x="${X}" y="${Y}" width="${w}" height="${h}" fill="${f}"/>`+shade(X,Y,w,h);
+    for(let y=Y+14;y<=G-26;y+=22)for(let x=X+9;x<=X+w-17;x+=17)s+=win(x,y,9,12);return s};
+  let o="";
+  if(i===0){
+    o+=bld(12,70,130,"#f6cbbd")+bld(168,72,155,"#eba28c");
+    const X=x0+92,T=112;
+    o+=cast(X,66)+`<rect x="${X}" y="${T}" width="66" height="${G-T}" fill="#ff7a5c"/>`+shade(X,T,66,G-T)+`<ellipse cx="${X+33}" cy="${T}" rx="33" ry="10" fill="#ffb4a2"/><path d="M${X} ${T+62}a33 10 0 0 0 66 0M${X} ${T+124}a33 10 0 0 0 66 0" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="3"/>`;
+    for(const y of [T+24,T+86,T+148])for(let x=X+9;x<=X+49;x+=14)o+=win(x,y,8,12);
+  }else if(i===1){
+    o+=bld(14,62,110,"#dcc6d7")+bld(176,62,140,"#c9a8c1")+bld(84,82,190,"#a46c96");
+    const X=x0+125;o+=`<path d="M${X} ${G-190}v-14" stroke="#5c3354" stroke-width="4"/><circle cx="${X}" cy="${G-222}" r="16" fill="#8a4f7d" stroke="#fff" stroke-width="7"/>`;
+  }else if(i===2){
+    o+=bld(-2,30,80,"#f3e2b0");
+    const X=x0+30,T=215,W=164;
+    o+=cast(X,W)+`<rect x="${X}" y="${T}" width="${W}" height="${G-T}" fill="#f7d77a"/><path d="M${X} ${T}V185L${X+41} ${T}V185L${X+82} ${T}V185L${X+123} ${T}V185L${X+164} ${T}Z" fill="#e2b23c"/>`+shade(X,T,W,G-T);
+    for(let x=X+10;x<=X+W-20;x+=22)o+=win(x,228,12,14);
+    for(let k=0;k<3;k++){const ax=X+16+k*48;o+=`<path d="M${ax} 268h28m-9-8l9 8l-9 8" stroke="#6b4a00" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`}
+    o+=cast(x0+206,22)+`<rect x="${x0+206}" y="150" width="22" height="150" fill="#c98f2e"/><rect x="${x0+203}" y="150" width="28" height="8" fill="#9c6a1c"/><g fill="#fff" opacity=".6"><circle cx="${x0+217}" cy="128" r="12"/><circle cx="${x0+230}" cy="104" r="16"/><circle cx="${x0+244}" cy="78" r="19"/></g>`;
+  }else if(i===3){
+    o+=bld(16,78,125,"#bfe8f0")+bld(108,70,80,"#8fd6e2");
+    o+=`<path d="M${x0+108} 220V170h70v50M${x0+108} 195h70M${x0+108} 170l70 25M${x0+108} 195l70 25" stroke="#0f7f90" stroke-width="3" fill="none"/>`;
+    let z=`M${x0+204} ${G}`;for(let y=G;y>70;y-=20)z+=`L${x0+216} ${y-10}L${x0+204} ${y-20}`;
+    o+=`<path d="M${x0+204} ${G}V60M${x0+216} ${G}V60" stroke="#0f7f90" stroke-width="4"/><path d="${z}" stroke="#0f7f90" stroke-width="2" fill="none"/><path d="M${x0+120} 62H${x0+247}" stroke="#0f7f90" stroke-width="7"/><path d="M${x0+210} 60V34M${x0+210} 34L${x0+128} 60M${x0+210} 34L${x0+244} 60" stroke="#0f7f90" stroke-width="2.5" fill="none"/><rect x="${x0+226}" y="64" width="20" height="18" fill="#0b5f6c"/><path d="M${x0+150} 65V128" stroke="#333" stroke-width="2"/><rect x="${x0+126}" y="128" width="48" height="9" fill="#ff6b4a"/>`;
+  }else{
+    o+=bld(6,40,95,"#cfd5ff");
+    const X=x0+58,T=130,W=172;
+    o+=cast(X,W)+`<rect x="${X}" y="${T}" width="${W}" height="${G-T}" fill="#e3e7ff"/>`+shade(X,T,W,G-T);
+    for(let x=X+14;x<=X+W-24;x+=26)o+=win(x,142,12,18);
+    o+=`<rect x="${X+26}" y="178" width="120" height="26" rx="4" fill="#4f5fe8"/><text x="${X+86}" y="196" text-anchor="middle" fill="#fff" style="font:700 13px Rubik,sans-serif;letter-spacing:1px">BOUTIQUE</text>`;
+    const sw=W/8;for(let k=0;k<8;k++){const c=k%2?"#ffffff":"#4f5fe8",sx=X+k*sw;o+=`<rect x="${sx}" y="214" width="${sw}" height="20" fill="${c}"/><circle cx="${sx+sw/2}" cy="234" r="${sw/2}" fill="${c}"/>`}
+    o+=`<rect x="${X+12}" y="252" width="90" height="40" rx="2" fill="#9fc3ff"/><path d="M${X+24} 288l22-32M${X+40} 288l14-20" stroke="#fff" stroke-opacity=".7" stroke-width="3"/><rect x="${X+116}" y="246" width="38" height="54" rx="2" fill="#3a46b8"/>`;
+  }
+  return o;
+}
+
+function mapHTML(){
+  return `<h2>Choisis un quartier à illuminer</h2>
+  <p class="lead">Chaque quartier propose des défis variés : QCM, vrai ou faux, associations, classements et remises en ordre. Avec 90 % de bonnes réponses ou plus, tu gagnes 3 étoiles et toutes les fenêtres s'allument. Termine par l'examen blanc.</p>
+  <div class="grid">${D.map((d,i)=>`<button class="dcard" data-act="go" data-v="${i}" style="--c:${d.c};--t:${d.tx}"><b>${d.n}</b><span>${d.s}</span><span class="row"><span class="st" aria-label="${best[d.id]||0} étoiles sur 3">${starTxt(best[d.id]||0)}</span><span>${d.Q.length} défis</span></span></button>`).join("")}
+  <button class="dcard ex" data-act="exam"><b>Examen blanc</b><span>20 défis tirés au hasard dans toute la ville, chronométrés, avec une note estimée sur 20.</span><span class="row"><span>${"exam" in best?"Meilleur score : "+best.exam+" %":"Pas encore tenté"}</span></span></button></div>
+  <p class="small"><button class="link" data-act="reset">${S.ask?"Confirmer : effacer ma progression":"Effacer ma progression"}</button></p>`;
+}
+
+function bodyHTML(it,c,done){
+  if(it.t=="q")return `<div class="opts">${c.ord.map((oi,k)=>{const cls=done?(oi===0?"ok":k===c.pick?"ko":""):(k===c.pick?"sel":"");return `<button class="opt ${cls}" data-act="pick" data-v="${k}" ${done?"disabled":""} aria-pressed="${k===c.pick}"><span class="k">${"ABCD"[k]}</span><span>${it.o[oi]}</span></button>`}).join("")}</div>`;
+  if(it.t=="vf"){const ans=it.a?1:0;return `<div class="opts vf">${[[1,"Vrai"],[0,"Faux"]].map(([v,t])=>{const cls=done?(v===ans?"ok":v===c.pick?"ko":""):(v===c.pick?"sel":"");return `<button class="opt ${cls}" data-act="pick" data-v="${v}" ${done?"disabled":""} aria-pressed="${v===c.pick}">${t}</button>`}).join("")}</div>`}
+  if(it.t=="m"){
+    const owner=r=>{const k=Object.keys(c.pairs).find(k=>c.pairs[k]===r);return k===undefined?-1:+k};
+    const L=it.p.map((p,l)=>{const cls=done?(c.pairs[l]===l?"ok":"ko"):(c.sel===l?"sel":"");return `<button class="opt ${cls}" data-act="ml" data-v="${l}" ${done?"disabled":""} aria-pressed="${c.sel===l}"><span class="badge" style="--b:${PC[l]}">${l+1}</span><span>${p[0]}</span></button>`}).join("");
+    const R=c.right.map(r=>{const l=owner(r);return `<button class="opt" data-act="mr" data-v="${r}" ${done?"disabled":""}><span class="badge${l<0?" e":""}" style="--b:${l<0?"transparent":PC[l]}">${l<0?"":l+1}</span><span>${it.p[r][1]}</span></button>`}).join("");
+    return `${done?"":'<p class="hint">Touche un élément à gauche, puis sa réponse à droite. Touche une réponse numérotée pour la libérer.</p>'}<div class="cols"><div class="opts">${L}</div><div class="opts">${R}</div></div>`;
+  }
+  if(it.t=="c")return c.ord.map(ii=>{const[txt,cat]=it.i[ii];return `<div class="crow"><span>${txt}</span><div class="seg" role="group">${it.k.map((k,ci)=>{let cls=c.pick[ii]===ci?"sel":"";if(done)cls=ci===cat?"ok":c.pick[ii]===ci?"ko":"";return `<button class="${cls}" data-act="cp" data-i="${ii}" data-v="${ci}" ${done?"disabled":""} aria-pressed="${c.pick[ii]===ci}">${k}</button>`}).join("")}</div></div>`}).join("");
+  const n=it.s.length,rest=c.ord.filter(v=>!c.seq.includes(v));
+  return `<ol class="seq">${c.seq.map((v,k)=>`<li class="${done?(v===k?"ok":"ko"):""}">${it.s[v]}</li>`).join("")}${done?"":'<li class="ph">…</li>'.repeat(n-c.seq.length)}</ol>
+  ${!done&&rest.length?`<p class="pool-t">Touche l'étape qui vient ensuite :</p><div class="opts">${rest.map(v=>`<button class="opt" data-act="op" data-v="${v}">${it.s[v]}</button>`).join("")}</div>`:""}
+  ${!done&&c.seq.length?'<div class="acts" style="margin-top:12px"><button class="ghost" data-act="ou">Retirer la dernière étape</button></div>':""}`;
+}
+
+function playHTML(){
+  const r=S.list[S.i],it=item(r),dz=D[r[0]],c=S.cur,done=S.done,ex=S.d==="exam",n=S.list.length;
+  const col=ex?"var(--acc)":D[S.d].c;
+  let fb="";
+  if(done){
+    const f=S.res[S.res.length-1];
+    let extra="";
+    if(it.t=="m")extra=`<ul class="ans">${it.p.map(p=>`<li><b>${p[0]}</b> → ${p[1]}</li>`).join("")}</ul>`;
+    if(it.t=="o"&&f<1)extra=`<p><b>Ordre correct :</b></p><ol class="ans">${it.s.map(s=>`<li>${s}</li>`).join("")}</ol>`;
+    fb=`<div class="fb ${f===1?"good":f>0?"mid":"bad"}" role="status"><p class="fbh">${f===1?"Bonne réponse":f>0?"Partiellement juste ("+Math.round(f*100)+" %)":"Mauvaise réponse"}${S.gain?`<span class="gain">+${S.gain} points</span>`:""}</p><p>${it.e}</p>${extra}</div>`;
+  }
+  const keys=it.t=="q"?"Clavier : touches 1 à 4, puis Entrée.":it.t=="vf"?"Clavier : V ou F, puis Entrée.":"";
+  return `<div class="bar"><h2>${ex?"Examen blanc":D[S.d].n}</h2><span class="chip">Défi ${S.i+1} / ${n}</span><span class="chip">${S.pts} points</span>${S.streak>1?`<span class="chip hot">Série de ${S.streak}</span>`:""}${ex?`<span class="chip" id="tm">${fmt(Date.now()-S.t0)}</span>`:""}<button class="ghost" data-act="quit" style="margin-left:auto">Quitter</button></div>
+  <div class="prog" style="--c:${col}"><i style="width:${(S.i+(done?1:0))/n*100}%"></i></div>
+  <div class="qc">
+    <p class="kind">${ex?dz.n+" · ":""}${KIND[it.t]}</p>
+    ${dz.ctx?`<p class="ctx">${dz.ctx}</p>`:""}
+    <h3 id="qh" tabindex="-1">${it.q}</h3>
+    ${bodyHTML(it,c,done)}
+    ${fb}
+    <div class="acts">${done?`<button class="main" data-act="next">${S.i+1>=n?"Voir mon résultat":"Défi suivant"}</button>`:`<button class="main" data-act="val" ${ready(it,c)?"":"disabled"}>Valider</button>`}<span class="keys">${done?"":keys}</span></div>
+  </div>`;
+}
+
+function endHTML(){
+  const ex=S.d==="exam",p=S.p,st=starsOf(p),n=S.res.length;
+  const missed=S.list.map((r,k)=>[item(r),S.res[k]]).filter(x=>x[1]<1);
+  const msg=ex?`Note estimée : <b>${(Math.round(p*40)/2).toString().replace(".",",")} / 20</b>. Relis les défis manqués, puis retente l'examen.`:[
+    "Relis la fiche mémo en bas de page, puis retente ce quartier.",
+    "Les bases sont là. Relis les défis manqués et rejoue.",
+    "Très bien. Encore un effort pour les 3 étoiles.",
+    "Quartier entièrement illuminé : tu maîtrises ces notions."][st];
+  return `<div class="res"><div>
+    <p class="kind">${ex?"Examen blanc terminé":D[S.d].n+" terminé"}</p>
+    <p class="big">${Math.round(p*100)} %</p>
+    <p class="stars" aria-label="${st} étoiles sur 3">${"★".repeat(st)}<s>${"★".repeat(3-st)}</s></p>
+    <p>${S.pts} points · ${S.res.filter(x=>x===1).length} défis parfaits sur ${n}${ex?" · "+fmt(S.t1-S.t0):""}</p>
+    ${S.rec?'<p class="rec">Nouveau record personnel</p>':""}
+    <p>${msg}</p>
+    <div class="acts"><button class="main" data-act="again">Rejouer</button><button class="ghost" data-act="map">Retour à la ville</button></div>
+  </div><div>
+    <h2 style="font-size:28px">À revoir</h2>
+    ${missed.length?`<ul class="miss">${missed.map(([it,f])=>`<li><b>${it.q}</b>${it.e}</li>`).join("")}</ul>`:"<p>Aucune erreur. Bravo !</p>"}
+  </div></div>`;
+}
+
+function render(){
+  $("#city").innerHTML=cityHTML();
+  document.body.classList.toggle("playing",S.v==="play");
+  const tot=D.reduce((a,d)=>a+(best[d.id]||0),0);
+  $("#tot").innerHTML=`<b>${tot}</b> / ${D.length*3} étoiles`;
+  $("#play").innerHTML=S.v==="play"?playHTML():S.v==="end"?endHTML():mapHTML();
+}
+
+function act(a,v,b){
+  const c=S.cur;
+  if(a==="go")return begin(v);
+  if(a==="exam")return begin("exam");
+  if(a==="quit"||a==="map"){S={v:"map"};render();return}
+  if(a==="again")return begin(S.d);
+  if(a==="reset"){if(S.ask){best={};saveBest();S.ask=false}else S.ask=true;render();return}
+  if(a==="val")return validate();
+  if(a==="next")return next();
+  if(S.v!=="play"||S.done)return;
+  const it=item(S.list[S.i]);
+  if(a==="pick")c.pick=v;
+  else if(a==="ml")c.sel=c.sel===v?null:v;
+  else if(a==="mr"){
+    const k=Object.keys(c.pairs).find(k=>c.pairs[k]===v);
+    if(c.sel==null){if(k!==undefined)delete c.pairs[k]}
+    else{if(k!==undefined)delete c.pairs[k];c.pairs[c.sel]=v;const free=range(it.p.length).find(l=>!(l in c.pairs));c.sel=free===undefined?null:free}
+  }
+  else if(a==="cp")c.pick[b.dataset.i]=v;
+  else if(a==="op")c.seq.push(v);
+  else if(a==="ou")c.seq.pop();
+  render();
+}
+
+$("#play").addEventListener("click",e=>{
+  const b=e.target.closest("[data-act]");if(!b||b.disabled)return;
+  const a=b.dataset.act,v=b.dataset.v==null?null:+b.dataset.v,i=b.dataset.i;
+  const kb=document.activeElement===b;
+  act(a,v,b);
+  if(!kb)return;
+  let t=null;
+  if(a==="val")t=$('[data-act="next"]');
+  else if(a==="op")t=$('[data-act="op"]')||$('[data-act="val"]');
+  else if(a==="ou")t=$('[data-act="op"]');
+  else if(a==="cp"||a==="pick"||a==="ml"||a==="mr")t=document.querySelector(`[data-act="${a}"][data-v="${v}"]${i!=null?`[data-i="${i}"]`:""}`);
+  if(t)t.focus({preventScroll:true});
+});
+const pickDist=g=>{if(g&&S.v!=="play")begin(+g.dataset.d)};
+$("#city").addEventListener("click",e=>pickDist(e.target.closest(".dist")));
+$("#city").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){const g=e.target.closest(".dist");if(g){e.preventDefault();pickDist(g)}}});
+document.addEventListener("keydown",e=>{
+  if(S.v!=="play"||e.ctrlKey||e.metaKey||e.altKey)return;
+  const it=item(S.list[S.i]),t=e.target;
+  if(!S.done&&it.t=="q"&&/^[1-4]$/.test(e.key)&&+e.key<=it.o.length){act("pick",+e.key-1);return}
+  if(!S.done&&it.t=="vf"&&/^[vf]$/i.test(e.key)){act("pick",e.key.toLowerCase()==="v"?1:0);return}
+  if(e.key==="Enter"&&(t===document.body||t.id==="qh")){e.preventDefault();if(S.done){next()}else{validate();const n=$('[data-act="next"]');if(n)n.focus({preventScroll:true})}}
+});
+setInterval(()=>{const t=$("#tm");if(t&&S.v==="play")t.textContent=fmt(Date.now()-S.t0)},1000);
+
+const hot=window.claude&&window.claude.hot;
+const valid=d=>d&&(d.v==="map"||((d.v==="play"||d.v==="end")&&Array.isArray(d.list)&&d.list.length&&d.list.every(r=>item(r))&&(d.v!=="play"||(d.cur&&d.list[d.i]))));
+const start=d=>{if(valid(d))S=d;render()};
+if(hot&&hot.snapshot)hot.snapshot(()=>S);
+if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data||{});
+}
+</script>
+</body>
+</html>
